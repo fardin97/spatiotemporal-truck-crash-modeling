@@ -1,0 +1,7 @@
+input_id,original_vintage,provider,official_url,expected_local_pattern,included,redistribution_status,notes
+crash_incidents,2013-2023,Pennsylvania Department of Transportation,https://data.pa.gov/Public-Safety/Crash-Incident-Details-CY-1997-Current-Annual-Coun/dc5b-gebx,CRASH_YYYY.csv,false,not_assessed,Acquire independently and record provider version access date and SHA-256
+crash_roadways,2013-2023,Pennsylvania Department of Transportation,https://crashinfo.penndot.pa.gov/,ROADWAY_YYYY.csv,false,not_assessed,Preserve CRN county route and segment fields as identifiers
+rms_state_roads,2023,Pennsylvania Department of Transportation via PASDA,https://www.pasda.psu.edu/uci/DataSummary.aspx?dataset=54,state_road_segments.gpkg,false,not_assessed,Use the historical archive when reproducing the 2023 analysis vintage
+segment_covariates,2013-2023,project-derived input,,segment_panel.csv,false,not_established,No redistributable source package or complete derivation record was established
+census_tracts,2020,U.S. Census Bureau,https://www.census.gov/geographies/mapping-files/2020/geo/tiger-line-file.html,optional_census_tracts.*,false,review_provider_terms,Optional sensitivity or cartographic input only
+

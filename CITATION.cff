@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If this workflow supports your work, cite it using the metadata below."
+title: "Spatiotemporal truck-crash modeling on road networks"
+type: software
+authors:
+  - family-names: Fardin
+    given-names: Mustafa
+version: 0.1.0
+date-released: 2026-08-14
+

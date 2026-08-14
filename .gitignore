@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+*.egg-info/
+
+# R / Stan
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+*.rds
+*.RDS
+*.csv.html
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data and model artifacts: source data must be acquired independently.
+data/raw/
+data/interim/
+data/processed/
+artifacts/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.sbn
+*.sbx
+*.gpkg
+*.geojson
+*.zip
+*.npz
+*.mtx
+*.parquet
+
+# Keep the deliberately synthetic, repository-owned fixtures.
+!tests/fixtures/*.geojson
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spatiotemporal-truck-crash-modeling"
+version = "0.1.0"
+description = "Reproducible GIS and spatial-statistics workflow for segment-year truck-crash counts"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "geopandas>=0.14,<2",
+  "libpysal>=4.10,<5",
+  "numpy>=1.26,<3",
+  "pandas>=2.1,<3",
+  "pyogrio>=0.9,<1",
+  "scipy>=1.12,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.6,<1",
+]
+notebook = [
+  "jupyterlab>=4,<5",
+  "matplotlib>=3.8,<4",
+]
+
+[project.scripts]
+truck-crash = "truck_crash_modeling.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+

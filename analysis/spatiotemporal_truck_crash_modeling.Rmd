@@ -1,0 +1,114 @@
+---
+title: "Spatiotemporal truck-crash modeling on road networks"
+author: "Mustafa Fardin"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+params:
+  panel: "data/processed/model_panel.csv"
+  adjacency: "data/processed/adjacency.mtx"
+  labels: "data/processed/segment_ids.csv"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+source(file.path("R", "common.R"))
+```
+
+# Research question
+
+The analysis asks whether road exposure and design variables explain segment-level
+heavy-truck crash counts after accounting for spatial dependence along the road network and
+within-segment temporal dependence. The unit of analysis is an observed segment-year. The
+response is a non-negative count, so the primary Bayesian candidates use a negative-binomial
+likelihood rather than treating counts as Gaussian.
+
+# Provenance gate
+
+The report assumes that the source vintages, hashes, and provider terms have been recorded using
+`data/SOURCES.md`. It does not download or redistribute Pennsylvania records. Preprocessing must
+complete without ambiguous unreviewed links, fabricated exposure values, duplicate
+segment-years, or an unlabeled adjacency matrix.
+
+```{r load-inputs, eval=FALSE}
+inputs <- load_analysis_inputs(params$panel, params$adjacency, params$labels)
+panel <- inputs$panel
+W <- inputs$W
+```
+
+# Spatial and temporal diagnostics
+
+Annual Moran permutation tests determine whether residual spatial structure warrants a network
+term. Temporal ACF tests persistence in aggregate counts. ST-ACF compares counts at a segment at
+time (t) with exact-order spatial neighbors at time (t+h). These are diagnostics, not causal
+tests, and multiple lag searches should not be read as independent confirmatory hypotheses.
+
+```{r run-diagnostics, eval=FALSE}
+system2(
+  "Rscript",
+  c(
+    "R/01_spatial_diagnostics.R",
+    params$panel,
+    params$adjacency,
+    params$labels,
+    "artifacts/diagnostics"
+  )
+)
+```
+
+# Model candidates
+
+All candidates use the same fixed-effects core: logged segment length and AADT, access control,
+truck percentage, railroad crossing, paved width, horizontal curvature, and shared bike-lane
+indicator. This keeps the spatial and temporal comparison interpretable.
+
+1. `nb_linear`: negative-binomial regression with a linear year effect.
+2. `nb_car`: adds a BYM2 CAR term using the labeled network adjacency.
+3. `nb_car_ar1`: combines the CAR term with a latent within-segment AR(1) structure.
+
+```{r fit-models, eval=FALSE}
+for (model_key in c("nb_linear", "nb_car", "nb_car_ar1")) {
+  system2(
+    "Rscript",
+    c(
+      "R/03_fit_bayesian_nb.R",
+      params$panel,
+      params$adjacency,
+      params$labels,
+      model_key,
+      "artifacts/models"
+    )
+  )
+}
+```
+
+# Evaluation protocol
+
+Before comparing models, inspect divergent transitions, effective sample sizes, rank-normalized
+\hat{R}, energy diagnostics, prior predictive behavior, posterior predictive zero frequency and
+upper-tail counts, and Pareto-\hat{k} values from PSIS-LOO. Compare candidates only after resolving
+sampling or likelihood failures. Report uncertainty intervals and sensitivity to adjacency
+choice, not just a winning score.
+
+```{r compare-models, eval=FALSE}
+system2(
+  "Rscript",
+  c(
+    "R/04_compare_bayesian_models.R",
+    "artifacts/comparison",
+    "artifacts/models/nb_linear_with_criteria.rds",
+    "artifacts/models/nb_car_with_criteria.rds",
+    "artifacts/models/nb_car_ar1_with_criteria.rds"
+  )
+)
+```
+
+# Interpretation boundary
+
+Estimated associations are conditional on reporting thresholds, linkage quality, the state-road
+network represented in the geometry snapshot, observed exposure, and the specified adjacency.
+The models do not establish that changing a roadway feature will cause a particular change in
+crashes. Hold out complete time periods or connected spatial regions when evaluating geographic
+or temporal transfer.
+
